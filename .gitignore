@@ -7,6 +7,9 @@ __pycache__/
 # virtual env
 .venv/
 venv/
+.env
+.env.*
+!.env.example
 
 # vscode
 .vscode/
@@ -46,6 +49,17 @@ tests/
 !tests/
 tests/*
 !tests/test_ml_experiment_infrastructure.py
+!tests/test_force_coeff_reference_area.py
+!tests/test_pinn_dataset.py
+!tests/test_continuity_audit.py
+!tests/test_aero_coefficients_from_fields.py
+!tests/test_ml_supervised.py
+!tests/test_unet_pinn.py
+!tests/test_unet_pinn_ab.py
+!tests/test_unet_pinn_reporting.py
+!tests/test_unet_pinn_field_evaluation.py
+!tests/test_mlp_pinn.py
+!tests/test_cfd_validation_agent.py
 templates/openfoam_base_case_yPlus1_potentialFoam/0/k
 templates/openfoam_base_case_yPlus1_potentialFoam/0/nut
 templates/openfoam_base_case_yPlus1_potentialFoam/0/omega
@@ -59,3 +73,8 @@ templates/openfoam_base_case_yPlus1_potentialFoam/system/decomposeParDict
 templates/openfoam_base_case_yPlus1_potentialFoam/system/forceCoeffs
 templates/openfoam_base_case_yPlus1_potentialFoam/system/fvSchemes
 templates/openfoam_base_case_yPlus1_potentialFoam/system/fvSolution
+
+
+#OUTPUTS
+outputs/*
+outputs/
