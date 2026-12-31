@@ -1,3 +1,28 @@
+# Phase B is read by scripts/train_mlp_pinn.py; independent of image training.
+phase_b:
+  model: {hidden_layers: 5, hidden_width: 128, activation: tanh}
+  training:
+    optimizer: adam
+    learning_rate: 0.001
+    weight_decay: 0.0
+    seed: 42
+    sampling_seed: 42
+    sampling_strategy: uniform_valid_without_replacement
+    cases_per_batch: 2
+    supervised_points_per_case: 1024
+    physics_points_per_case: 256
+    steps_per_epoch: 178
+    max_steps: 10000
+    validation_interval: 178
+    validation_points_per_case: 512
+    validation_physics_points_per_case: 128
+  target_representation: nondimensional_perturbation
+  p_inf: 0.0
+  selection_metric: supervised_validation_loss
+  profiles:
+    mlp_pinn_supervised: {continuity_weight: 0.0, momentum_weight: 0.0}
+    mlp_pinn_physics: {continuity_weight: 0.1, momentum_weight: 0.1}
+
 device: cuda # auto | cpu | cuda; cuda fails immediately when unavailable
 
 model:
@@ -156,24 +181,81 @@ experiments:
     data_split: {cv_enabled: false, n_folds: 5}
     hyperparameter_search: {strategy: none}
   clcd_mlp:
-    data_split: {cv_enabled: false, n_folds: 5}
+    data_split: {cv_enabled: true, n_folds: 5}
     hyperparameter_search:
-      strategy: none # randomized pro CV s hyperparameter search
+      strategy: none # randomized pro CV s hyperparameter search / none bez CV search
       n_iter: 20
       search_space:
-        learning_rate: [0.001, 0.0003, 0.0001]
-        batch_size: [16, 32, 64]
-        weight_decay: [0.0, 0.00001, 0.0001]
-        dropout: [0.0, 0.1, 0.2]
-        hidden_dims: [[32, 32], [64, 64], [128, 128, 64]]
+        learning_rate: [0.003, 0.001, 0.0003, 0.0001]
+        batch_size: [2, 4, 8, 16, 32]
+        weight_decay: [0.0, 0.00001, 0.0001, 0.001]
+        dropout: [0.0, 0.05, 0.1, 0.2]
+        hidden_dims: [[32, 32], [64, 64], [128, 64], [128, 128, 64]]
   simple_unet:
-    data_split: {cv_enabled: true, n_folds: 3}
+    output_name: simple_unet_improved
+    target_representation: nondimensional_perturbation
+    loss:
+      wall_weight: 3.0
+      wake_weight: 3.0
+      wall_distance_fraction: 0.05
+      wake_x_start: 0.9
+      wake_x_end: 1.75
+      wake_half_height: 0.20
+      gradient_loss_weight: 0.1
+      gradient_channel_weights: [1.0, 1.0, 1.0]
+      p_inf: 0.0
+    data_split: {cv_enabled: true, n_folds: 5}
     hyperparameter_search:
-      strategy: manual_coarse
+      strategy: none
       manual_coarse_configs:
         - {learning_rate: 0.001, batch_size: 2, weight_decay: 0.0, encoder_channels: [32, 64, 128], bottleneck_channels: 256}
         - {learning_rate: 0.0003, batch_size: 2, weight_decay: 0.00001, encoder_channels: [32, 64, 128], bottleneck_channels: 256}
         - {learning_rate: 0.0003, batch_size: 2, weight_decay: 0.00001, encoder_channels: [16, 32, 64], bottleneck_channels: 128}
+  simple_unet_ablation_targets:
+    output_name: simple_unet_ablation_targets
+    target_representation: nondimensional_perturbation
+    loss:
+      wall_weight: 0.0
+      wake_weight: 0.0
+      wall_distance_fraction: 0.05
+      wake_x_start: 0.9
+      wake_x_end: 1.75
+      wake_half_height: 0.20
+      gradient_loss_weight: 0.0
+      gradient_channel_weights: [1.0, 1.0, 1.0]
+      p_inf: 0.0
+    data_split: {cv_enabled: true, n_folds: 5}
+    hyperparameter_search: {strategy: none}
+  simple_unet_ablation_regions:
+    output_name: simple_unet_ablation_regions
+    target_representation: raw
+    loss:
+      wall_weight: 3.0
+      wake_weight: 3.0
+      wall_distance_fraction: 0.05
+      wake_x_start: 0.9
+      wake_x_end: 1.75
+      wake_half_height: 0.20
+      gradient_loss_weight: 0.0
+      gradient_channel_weights: [1.0, 1.0, 1.0]
+      p_inf: 0.0
+    data_split: {cv_enabled: true, n_folds: 5}
+    hyperparameter_search: {strategy: none}
+  simple_unet_ablation_gradient:
+    output_name: simple_unet_ablation_gradient
+    target_representation: raw
+    loss:
+      wall_weight: 0.0
+      wake_weight: 0.0
+      wall_distance_fraction: 0.05
+      wake_x_start: 0.9
+      wake_x_end: 1.75
+      wake_half_height: 0.20
+      gradient_loss_weight: 0.1
+      gradient_channel_weights: [1.0, 1.0, 1.0]
+      p_inf: 0.0
+    data_split: {cv_enabled: true, n_folds: 5}
+    hyperparameter_search: {strategy: none}
   rans_pinn:
     data_split: {cv_enabled: false, n_folds: 3}
     hyperparameter_search:
