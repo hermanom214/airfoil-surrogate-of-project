@@ -347,7 +347,8 @@ def build_model(model_name: str, **kwargs) -> nn.Module:
     if key in {"simple_unet", "unet_pinn"}:
         return SimpleUNet(**kwargs)
     if key == "mlp_pinn":
-        raise NotImplementedError("mlp_pinn is reserved for Phase B and is not implemented")
+        from src.mlp_pinn import CoordinateMLP
+        return CoordinateMLP(**kwargs)
     if key == "rans_pinn":
         return PhysicsInformedCNN(**kwargs)
     if key == "clcd_mlp":

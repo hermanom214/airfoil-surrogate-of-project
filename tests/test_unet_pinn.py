@@ -25,7 +25,8 @@ def test_model_reuses_exact_unet_architecture():
     model=build_model("unet_pinn",in_channels=5,out_channels=3,encoder_channels=[4,8,16],bottleneck_channels=32)
     assert type(model) is SimpleUNet
     assert model(torch.zeros(2,5,32,64)).shape == (2,3,32,64)
-    with pytest.raises(NotImplementedError): build_model("mlp_pinn")
+    from src.mlp_pinn import CoordinateMLP
+    assert isinstance(build_model("mlp_pinn"), CoordinateMLP)
 
 
 def test_supervised_components_mask_solids():
