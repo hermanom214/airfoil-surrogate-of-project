@@ -56,10 +56,14 @@ pure_eval==0.2.3
 pycparser==3.0
 Pygments==2.19.2
 pyparsing==3.3.2
+pyvista==0.47.3
 python-dateutil==2.9.0.post0
 python-json-logger==4.0.0
+python-dotenv==1.2.1
 pywinpty==3.0.3
 PyYAML==6.0.3
+pydantic==2.12.5
+openai==2.17.0
 pyzmq==27.1.0
 referencing==0.37.0
 requests==2.32.5
