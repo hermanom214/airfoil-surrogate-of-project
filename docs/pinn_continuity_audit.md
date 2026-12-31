@@ -1,10 +1,12 @@
 # PINN dataset continuity audit
 
+> Historical audit of 565 cases. The [current extraction](pinn_dataset.md) retains 558. Case 0227, the largest historical RMS, is now excluded by inspection. The original aggregate JSON, CSV and figures are absent from this checkout. Values below are preserved from the report. The [V1 diagnostic](experimental_results.md) covers a different sample and uses different regional masks.
+
 ## Scope and outcome
 
-This is a read-only audit of all 565 valid cases in `data/pinn_dataset/cases`. It computes the incompressible continuity residual from the stored velocity field without changing the dataset, model code, or training configuration.
+This was a read-only audit of all 565 valid cases in `data/pinn_dataset/cases`. It computes the incompressible continuity residual from the stored velocity field without changing the dataset, model code, or training configuration.
 
-The dataset is usable for physics-informed experiments, but continuity residuals are strongly concentrated near the airfoil and in the wake. A uniform pointwise continuity loss would therefore be dominated by near-wall interpolation/discretization error. Experiments should retain the supplied stencil-safe mask and report region-separated metrics; any additional exclusion or weighting must be treated as an explicit modelling choice.
+The dataset is usable for physics-informed experiments, but continuity residuals are strongly concentrated near the airfoil and in the wake. A uniform pointwise continuity loss can therefore give substantial influence to near-wall errors. The audit does not isolate interpolation from discretization. Experiments should retain the supplied stencil-safe mask and report region-separated metrics; any additional exclusion or weighting must be treated as an explicit modelling choice.
 
 ## Stored representation and derivative convention
 
@@ -41,7 +43,7 @@ The first three regions partition all evaluated fluid points. The wake intention
 
 Across 110,409,670 evaluated points, the pooled dimensional mean absolute residual is `0.06975 1/s`, RMS is `0.83482 1/s`, and maximum absolute residual is `367.80 1/s`. The pooled nondimensional mean absolute residual is `0.003520`, RMS is `0.04154`, and maximum absolute residual is `15.255`.
 
-| Region | Points | Pooled mean `|R*|` | Pooled RMS `R*` | Median per-case RMS | 95th percentile per-case RMS |
+| Region | Points | Pooled mean absolute `R*` | Pooled RMS `R*` | Median per-case RMS | 95th percentile per-case RMS |
 |---|---:|---:|---:|---:|---:|
 | Near wall | 650,236 | 0.15387 | 0.42411 | 0.38826 | 0.64503 |
 | Intermediate | 5,945,245 | 0.01645 | 0.09799 | 0.08854 | 0.13908 |
@@ -73,14 +75,14 @@ For PINN/RANS work, the stored mask is sufficient for centered derivatives and s
 - Per-case exact statistics: `data/pinn_dataset/continuity_audit/per_case_metrics.csv`
 - Aggregate and grouped machine-readable results: `data/pinn_dataset/continuity_audit/aggregate_summary.json`
 - Figures: `data/pinn_dataset/continuity_audit/figures/`
-- Reproduction command: `.venv/Scripts/python.exe scripts/audit/audit_pinn_continuity.py --overwrite`
+- New audit on the current population with a fresh destination — `python -m scripts.audit.audit_pinn_continuity --output-root outputs/diagnostics/continuity_558`
 
 Figures:
 
-- [Per-case RMS histogram](../data/pinn_dataset/continuity_audit/figures/rms_histogram.png)
-- [Region boxplots](../data/pinn_dataset/continuity_audit/figures/region_boxplots.png)
-- [Residual versus AoA](../data/pinn_dataset/continuity_audit/figures/residual_vs_aoa.png)
-- [Residual versus Reynolds number](../data/pinn_dataset/continuity_audit/figures/residual_vs_re.png)
-- [Low, median, and high spatial maps](../data/pinn_dataset/continuity_audit/figures/representative_spatial_maps.png)
+- Per-case RMS histogram — `data/pinn_dataset/continuity_audit/figures/rms_histogram.png`
+- Region boxplots — `data/pinn_dataset/continuity_audit/figures/region_boxplots.png`
+- Residual versus AoA — `data/pinn_dataset/continuity_audit/figures/residual_vs_aoa.png`
+- Residual versus Reynolds number — `data/pinn_dataset/continuity_audit/figures/residual_vs_re.png`
+- Low, median, and high spatial maps — `data/pinn_dataset/continuity_audit/figures/representative_spatial_maps.png`
 
 Spatial maps use the physical x/y aspect ratio, show the zero-SDF airfoil contour, and use a shared symmetric colour limit at the pooled 99th percentile of `|R*|` over the three selected maps (`0.12162`). Values beyond that limit are saturated, not discarded from statistics.
